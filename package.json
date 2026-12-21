@@ -1,0 +1,28 @@
+{
+  "name": "@minibot/games",
+  "version": "1.0.0",
+  "description": "Fun games for web",
+  "scripts": {
+    "build:plugin": "node ./scripts/build-plugin.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.23.0",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "tslib": "^2.9.1"
+  }
+}

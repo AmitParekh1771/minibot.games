@@ -1,0 +1,22 @@
+{
+    "plugins": {
+        "core": {
+            "sourceRoot": "./plugins/core/src",
+            "entry": { "core": "./plugins/core/src/index.ts" },
+            "outDir": "./public/assets/plugins",
+            "externals": []
+        },
+        "shell": {
+            "sourceRoot": "./plugins/shell/src",
+            "entry": { "shell": "./plugins/shell/src/index.ts" },
+            "outDir": "./public/assets/plugins",
+            "externals": ["@minibot/core"]
+        },
+        "kurukshetra": {
+            "sourceRoot": "./plugins/kurukshetra/src",
+            "entry": { "kurukshetra": "./plugins/kurukshetra/src/index.ts" },
+            "outDir": "./public/assets/plugins",
+            "externals": ["@minibot/core"]
+        }
+    }
+}

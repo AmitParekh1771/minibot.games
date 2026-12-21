@@ -1,0 +1,66 @@
+
+/* Optional base styles. Remove if your framework owns reset/base styles. */
+.ds-themed {
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  font-family: var(--ds-font-family);
+}
+
+.ds-card {
+  color: var(--ds-text);
+  background: var(--ds-surface-raised);
+  border: var(--ds-border-width) solid var(--ds-border);
+  border-radius: var(--ds-radius-large);
+  box-shadow: var(--ds-shadow-raised);
+  padding: var(--ds-space-200);
+}
+
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-100);
+  min-height: 32px;
+  padding: var(--ds-space-050) var(--ds-space-150);
+  border: 0;
+  border-radius: var(--ds-radius-medium);
+  background: var(--ds-background-brand-bold);
+  color: var(--ds-text-inverse);
+  font: inherit;
+  font-weight: var(--ds-font-weight-medium);
+  cursor: pointer;
+}
+
+.ds-button:hover {
+  background: var(--ds-background-brand-bold-hovered);
+}
+
+.ds-button:active {
+  background: var(--ds-background-brand-bold-pressed);
+}
+
+.ds-button:focus-visible,
+.ds-input:focus-visible {
+  outline: 2px solid var(--ds-border-focused);
+  outline-offset: 2px;
+}
+
+.ds-input {
+  color: var(--ds-text);
+  background: var(--ds-background-input);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-medium);
+  padding: var(--ds-space-100) var(--ds-space-150);
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
