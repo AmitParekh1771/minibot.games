@@ -1,4 +1,6 @@
 import { GameContext } from "./context";
+import { EventEmitter } from "./event-emitter";
+import type { GamePerformance } from "./types";
 
 /**
  * Simple game loop implementation with fixed timestep and interpolation for smooth rendering.
@@ -8,6 +10,10 @@ export class GameLoop {
     #accumulator = 0;
     #lastTime = 0;
     #context: GameContext;
+    
+    #perfInterval = 1 / 4;
+    #perfAccumulator = 0;
+    readonly performance = new EventEmitter<GamePerformance>();
     
     constructor(readonly canvas: HTMLCanvasElement) {
         this.#context = new GameContext(canvas);
@@ -36,9 +42,15 @@ export class GameLoop {
     start() {
         this.#lastTime = performance.now();
         const tick = (now: number) => {
-            let frameTime = Math.min((now - this.#lastTime) / 1000, 0.25);
+            const frameTime = Math.min((now - this.#lastTime) / 1000, 0.25);
             this.#lastTime = now;
             this.#accumulator += frameTime;
+            this.#perfAccumulator += frameTime;
+            
+            if (this.#perfAccumulator >= this.#perfInterval) {
+                this.performance.emit({ fps: Math.round(1 / frameTime) });
+                this.#perfAccumulator = 0;
+            }
 
             while (this.#accumulator >= this.#fixedDelta) {
                 this.update(this.#fixedDelta);

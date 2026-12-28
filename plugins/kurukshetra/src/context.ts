@@ -1,6 +1,9 @@
-import { DPR } from "./constants";
-import { Background, GameEntity, Terrain, Weapon } from "./entities";
-import { Type } from "./types";
+import { Archer } from "./archer";
+import { WORLD_HEIGHT, WORLD_WIDTH } from "./constants";
+import type { GameEntity } from "./entity";
+import { DestructibleTerrain } from "./terrain";
+import type { GamePointerEvent, Type } from "./types";
+import { Weapon } from "./weapon";
 
 /**
  * Represents the game context, managing the canvas, rendering context, and game entities.
@@ -19,36 +22,49 @@ export class GameContext {
 
     constructor(readonly canvas: HTMLCanvasElement) {
         this.ctx = canvas.getContext('2d')!;
-        this.width = Math.floor(canvas.width / DPR);
-        this.height = Math.floor(canvas.height / DPR);
+        this.width = WORLD_WIDTH;
+        this.height = WORLD_HEIGHT;
         this.entities = [];
 
         window.addEventListener('pointerdown', this.handlePointerDown.bind(this));
         window.addEventListener('pointermove', this.handlePointerMove.bind(this));
         window.addEventListener('pointerup', this.handlePointerUp.bind(this));
 
-        this.spawn(Background);
-        this.spawn(Terrain, { y: this.height - 50 });
-        this.spawn(Weapon, { x: 100, y: this.height - 50 - 100, color: "red" });
-        this.spawn(Weapon, { x: this.width - 100, y: this.height - 50 - 100, color: "blue" });
+        this.spawn(DestructibleTerrain);
+        this.spawn(Archer, { x: 100, y: this.height - 250 });
+        this.spawn(Weapon, { x: this.width - 100, y: this.height - 250, color: "blue" });
     }
 
     spawn(entityType: Type<GameEntity>, bindings?: Record<string, any>): GameEntity {
         const entity = new entityType(this);
         Object.assign(entity, bindings);
         this.entities.push(entity);
+        entity.onSpawn?.();
         return entity;
     }
 
     handlePointerDown(event: PointerEvent) {
-        this.entities.forEach(entity => entity.handlePointerDown?.(event));
+        const gamePointerEvent = this.#getGamePointerEvent(event);
+        this.entities.forEach(entity => entity.handlePointerDown?.(gamePointerEvent));
     }
 
     handlePointerMove(event: PointerEvent) {
-        this.entities.forEach(entity => entity.handlePointerMove?.(event));
+        const gamePointerEvent = this.#getGamePointerEvent(event);
+        this.entities.forEach(entity => entity.handlePointerMove?.(gamePointerEvent));
     }
 
     handlePointerUp(event: PointerEvent) {
-        this.entities.forEach(entity => entity.handlePointerUp?.(event));
+        const gamePointerEvent = this.#getGamePointerEvent(event);
+        this.entities.forEach(entity => entity.handlePointerUp?.(gamePointerEvent));
+    }
+
+    #getGamePointerEvent(event: PointerEvent): GamePointerEvent {
+        const rect = this.canvas.getBoundingClientRect();
+        return {
+            x: (event.clientX - rect.left) * (this.width / rect.width),
+            y: (event.clientY - rect.top) * (this.height / rect.height),
+            pointerId: event.pointerId,
+            originalEvent: event
+        };
     }
 }

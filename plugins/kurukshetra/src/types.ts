@@ -2,29 +2,14 @@ export interface Type<T> extends Function {
   new (...args: any[]): T;
 }
 
-export interface ICoordinates {
+export interface GamePointerEvent {
     x: number;
     y: number;
+    pointerId: number;
+    originalEvent: PointerEvent;
 }
 
-export interface IAttributes {
-    vx?: number;
-    vy?: number;
-    mass?: number;
-    radius?: number;
-    color?: string;
-    height?: number;
-    width?: number;
-    linearGradient?: {
-        x0: number;
-        y0: number;
-        x1: number;
-        y1: number;
-    };
-    colorStops?: { offset: number; color: string }[];
-}
-
-export interface IElement {
-    attributes: IAttributes;
-    coordinates: ICoordinates;
+export interface GamePerformance {
+    fps?: number;
+    ping?: number;
 }

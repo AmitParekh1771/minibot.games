@@ -1,64 +1,7 @@
-import type { GameContext } from "./context";
+import { GameEntity } from "./entity";
 import { Physics } from "./physics";
-
-export class GameEntity {
-    x: number = 0;
-    y: number = 0;
-    prevX: number = 0;
-    prevY: number = 0;
-    vx: number = 0;
-    vy: number = 0;
-    mass: number = 1;
-    isDestroyed: boolean = false;
-
-    constructor(readonly context: GameContext) {}
-
-    // Save position before physics step for smooth rendering
-    saveState() {
-        this.prevX = this.x;
-        this.prevY = this.y;
-    }
-
-    // Override in subclasses for fixed-timestep logic
-    update(dt: number) {}
-
-    // Override in subclasses for interpolated rendering
-    draw(ctx: CanvasRenderingContext2D, alpha: number) {}
-
-    // Helper to get interpolated render coordinates
-    getRenderPosition(alpha: number) {
-        return {
-            x: this.prevX + (this.x - this.prevX) * alpha,
-            y: this.prevY + (this.y - this.prevY) * alpha
-        };
-    }
-
-    handlePointerDown?(event: PointerEvent) {}
-    handlePointerMove?(event: PointerEvent) {}
-    handlePointerUp?(event: PointerEvent) {}
-}
-
-export class Background extends GameEntity {
-    draw(ctx: CanvasRenderingContext2D, alpha: number) {
-        const gradient = ctx.createLinearGradient(0, 0, 0, this.context.height);
-        gradient.addColorStop(0, "#1e5799");
-        gradient.addColorStop(0.5, "#2989d8");
-        gradient.addColorStop(1, "#a1dbff");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, this.context.width, this.context.height);
-    }
-}
-
-export class Terrain extends GameEntity {
-    isCollidable: boolean = true;
-    height: number = 50; // Default terrain height
-    mass: number = Infinity; // Terrain is immovable
-
-    draw(ctx: CanvasRenderingContext2D, alpha: number) {
-        ctx.fillStyle = "#654321"; // Brown color for terrain
-        ctx.fillRect(this.x, this.y, this.context.width, this.height);
-    }
-}
+import { Terrain } from "./terrain";
+import { GamePointerEvent } from "./types";
 
 export class Weapon extends GameEntity {
     #isDragging: boolean = false;
@@ -72,7 +15,7 @@ export class Weapon extends GameEntity {
     #muR: number = 0.1; // Coefficient of rolling friction for dragging
     mass: number = 1; // Mass of the weapon for physics calculations
     color: string = "red";
-    radius: number = 10;
+    radius: number = 20;
 
     update(deltaTime: number) {
         this.context.entities.forEach(entity => {
@@ -107,8 +50,8 @@ export class Weapon extends GameEntity {
         ctx.fill();
     }
 
-    handlePointerDown?(event: PointerEvent) {
-        const distance = Math.hypot(event.clientX - this.x, event.clientY - this.y);
+    handlePointerDown?(event: GamePointerEvent) {
+        const distance = Math.hypot(event.x - this.x, event.y - this.y);
         if (distance <= this.radius) {
             // Pointer is within the weapon's radius
             this.#isDragging = true;
@@ -116,22 +59,22 @@ export class Weapon extends GameEntity {
             console.log("Started dragging weapon");
         }
     }
-    handlePointerMove?(event: PointerEvent) {
+    handlePointerMove?(event: GamePointerEvent) {
         if (this.#isDragging && this.#anchor) {
-            const dx = event.clientX - this.#anchor.x;
-            const dy = event.clientY - this.#anchor.y;
+            const dx = event.x - this.#anchor.x;
+            const dy = event.y - this.#anchor.y;
             this.#currentStretch = Math.hypot(dx, dy);
             this.#currentAngle = Math.atan2(dy, dx);
             if (this.#currentStretch > this.#maxStretch) {
                 this.x = this.#anchor.x + Math.cos(this.#currentAngle) * this.#maxStretch;
                 this.y = this.#anchor.y + Math.sin(this.#currentAngle) * this.#maxStretch;
             } else {
-                this.x = event.clientX;
-                this.y = event.clientY;
+                this.x = event.x;
+                this.y = event.y;
             }
         }
     }
-    handlePointerUp?(event: PointerEvent) {
+    handlePointerUp?(event: GamePointerEvent) {
         if (this.#isDragging) {
             this.#isDragging = false;
             this.#inFlight = true;
